@@ -1,0 +1,42 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: bms-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: bms-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: bms-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  postgres:
+    image: postgres:15
+    container_name: bms-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: bms_user
+      POSTGRES_PASSWORD: bms_pass
+      POSTGRES_DB: bms_db
+    volumes:
+      - bms_pg_data:/var/lib/postgresql/data
+
+volumes:
+  bms_pg_data:
